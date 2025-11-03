@@ -1,0 +1,61 @@
+#include <iostream>
+#include <random>
+#include <chrono>
+#include <limits>
+
+int get_valid_int() {
+    int x;
+    while (!(std::cin >> x)) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Please enter a valid integer: ";
+    }
+    return x;
+}
+
+int main() {
+    std::mt19937 rng(static_cast<unsigned>(
+        std::chrono::steady_clock::now().time_since_epoch().count()));
+
+    const int MIN = 1;
+    const int MAX = 100;
+    std::uniform_int_distribution<int> dist(MIN, MAX);
+
+    std::cout << "Welcome to Guess the Number!\n";
+    std::cout << "I'll pick a number between " << MIN << " and " << MAX << ". Try to guess it.\n\n";
+
+    bool playAgain = true;
+    while (playAgain) {
+        int secret = dist(rng);
+        int attempts = 0;
+        std::cout << "I've picked a number. Enter your guesses:\n";
+
+        while (true) {
+            std::cout << "Your guess: ";
+            int guess = get_valid_int();
+            ++attempts;
+
+            if (guess < secret) {
+                std::cout << "Too low. Try again.\n";
+            } else if (guess > secret) {
+                std::cout << "Too high. Try again.\n";
+            } else {
+                std::cout << "Correct! You guessed the number in " << attempts << " attempt";
+                if (attempts > 1) std::cout << "s";
+                std::cout << ".\n";
+                break;
+            }
+        }
+
+        std::cout << "Play again? (y/n): ";
+        char choice;
+        std::cin >> choice;
+        // discard rest of the line
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        if (choice != 'y' && choice != 'Y') playAgain = false;
+        else std::cout << "\nStarting a new game...\n";
+    }
+
+    std::cout << "Thanks for playing! Goodbye.\n";
+    return 0;
+}
